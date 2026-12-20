@@ -1,5 +1,9 @@
 import { isCategorySlug, type CategorySlug } from "@/lib/document-filters";
 import {
+  isMailerConfigured,
+  sendNewDocumentAlertEmail,
+} from "@/server/mail/mailer";
+import {
   prismaNotificationsRepository,
   type NotificationsRepository,
 } from "./notifications.repository";
@@ -87,5 +91,20 @@ export async function dispatchDocumentNotifications(
   documentId: string,
   repo: NotificationsRepository = prismaNotificationsRepository,
 ): Promise<number> {
-  return repo.createForDocumentSubscribers(documentId);
+  const { count, immediateRecipients } =
+    await repo.createForDocumentSubscribers(documentId);
+
+  if (count > 0 && immediateRecipients.length > 0 && isMailerConfigured()) {
+    await Promise.allSettled(
+      immediateRecipients.map((recipient) =>
+        sendNewDocumentAlertEmail({
+          to: recipient.email,
+          locale: recipient.locale,
+          document: recipient.document,
+        }),
+      ),
+    );
+  }
+
+  return count;
 }

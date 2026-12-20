@@ -17,6 +17,18 @@ export interface StoredNotification {
   };
 }
 
+export interface ImmediateAlertRecipient {
+  email: string;
+  locale: string;
+  document: {
+    id: string;
+    title: string;
+    summary: string;
+    expedientCode: string;
+    officialUrl: string;
+  };
+}
+
 export interface NotificationsRepository {
   listForUser(
     userId: string,
@@ -25,7 +37,9 @@ export interface NotificationsRepository {
   countUnreadForUser(userId: string): Promise<number>;
   markReadForOwner(userId: string, notificationId: string, now: Date): Promise<boolean>;
   markAllReadForUser(userId: string, now: Date): Promise<number>;
-  createForDocumentSubscribers(documentId: string): Promise<number>;
+  createForDocumentSubscribers(
+    documentId: string,
+  ): Promise<{ count: number; immediateRecipients: ImmediateAlertRecipient[] }>;
 }
 
 export const prismaNotificationsRepository: NotificationsRepository = {
@@ -106,15 +120,26 @@ export const prismaNotificationsRepository: NotificationsRepository = {
     const db = getDb();
     const doc = await db.document.findFirst({
       where: { id: documentId, status: DocumentStatus.PUBLISHED },
-      select: { id: true, categoryId: true },
+      select: {
+        id: true,
+        categoryId: true,
+        title: true,
+        summary: true,
+        expedientCode: true,
+        officialUrl: true,
+      },
     });
-    if (!doc) return 0;
+    if (!doc) return { count: 0, immediateRecipients: [] };
 
     const subscribers = await db.subscription.findMany({
       where: { categoryId: doc.categoryId, paused: false },
-      select: { userId: true },
+      select: {
+        userId: true,
+        frequency: true,
+        user: { select: { email: true, locale: true } },
+      },
     });
-    if (subscribers.length === 0) return 0;
+    if (subscribers.length === 0) return { count: 0, immediateRecipients: [] };
 
     const result = await db.notification.createMany({
       data: subscribers.map((sub) => ({
@@ -124,6 +149,21 @@ export const prismaNotificationsRepository: NotificationsRepository = {
       })),
       skipDuplicates: true,
     });
-    return result.count;
+
+    const immediateRecipients: ImmediateAlertRecipient[] = subscribers
+      .filter((sub) => sub.frequency === "IMMEDIATE")
+      .map((sub) => ({
+        email: sub.user.email,
+        locale: sub.user.locale,
+        document: {
+          id: doc.id,
+          title: doc.title,
+          summary: doc.summary,
+          expedientCode: doc.expedientCode,
+          officialUrl: doc.officialUrl,
+        },
+      }));
+
+    return { count: result.count, immediateRecipients };
   },
 };

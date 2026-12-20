@@ -4,6 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  color-scheme: light;
   --radius: 0.5rem;
 
   /* Marca: Arxiu Terracota (cálida, neutros papel y acción teja). */
@@ -39,6 +40,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --primary: #e06d47;
   --primary-foreground: #141210;
   --ring: #e06d47;

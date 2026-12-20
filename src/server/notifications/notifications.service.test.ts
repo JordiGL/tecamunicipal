@@ -32,7 +32,9 @@ function makeNotifRepo(overrides?: Partial<NotificationsRepository>): Notificati
     countUnreadForUser: vi.fn().mockResolvedValue(1),
     markReadForOwner: vi.fn().mockResolvedValue(true),
     markAllReadForUser: vi.fn().mockResolvedValue(1),
-    createForDocumentSubscribers: vi.fn().mockResolvedValue(2),
+    createForDocumentSubscribers: vi
+      .fn()
+      .mockResolvedValue({ count: 2, immediateRecipients: [] }),
     ...overrides,
   };
 }

@@ -1,8 +1,11 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
+const SCHEMA_GENERATION = "v3-otp-passkeys-google";
+
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
+  prismaSchemaGeneration?: string;
 };
 
 function createPrismaClient(): PrismaClient {
@@ -15,8 +18,16 @@ function createPrismaClient(): PrismaClient {
 }
 
 export function getDb(): PrismaClient {
-  if (!globalForPrisma.prisma) {
+  // Si el esquema Prisma se regeneró durante `next dev`, renovamos el singleton obsoleto.
+  if (
+    !globalForPrisma.prisma ||
+    globalForPrisma.prismaSchemaGeneration !== SCHEMA_GENERATION
+  ) {
+    if (globalForPrisma.prisma) {
+      void globalForPrisma.prisma.$disconnect().catch(() => {});
+    }
     globalForPrisma.prisma = createPrismaClient();
+    globalForPrisma.prismaSchemaGeneration = SCHEMA_GENERATION;
   }
   return globalForPrisma.prisma;
 }
