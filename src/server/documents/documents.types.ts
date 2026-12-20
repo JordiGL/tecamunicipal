@@ -19,3 +19,21 @@ export interface PublicDocumentListResult {
   hasMore: boolean;
   nextOffset: number;
 }
+
+export interface CategoryDocumentCount {
+  slug: CategorySlug;
+  count: number;
+}
+
+export interface PublicSourceSummary {
+  id: string;
+  name: string;
+  baseUrl: string;
+}
+
+export interface HomeOverviewData {
+  totalDocuments: number;
+  latestDocuments: PublicDocumentItem[];
+  categoryCounts: CategoryDocumentCount[];
+  activeSources: PublicSourceSummary[];
+}

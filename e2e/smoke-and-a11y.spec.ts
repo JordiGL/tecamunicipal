@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES = [
   "/ca",
+  "/ca/documents",
+  "/ca/login",
   "/ca/seguiment",
   "/ca/avisos",
   "/ca/opcions",
@@ -123,21 +125,28 @@ test("el botón de tema claro/oscuro alterna repetidamente, persiste y se sincro
   await expect(page.getByRole("button", { name: "Canviar a tema fosc" })).toBeVisible();
 });
 
-test("catálogo público: filtra por URL, pagina con Mostrar més, abre ficha accesible y envía retirada real", async ({
+test("catálogo público: vista general busca rápido, filtra por URL, pagina con Mostrar més, abre ficha accesible y envía retirada real", async ({
   page,
   isMobile,
 }) => {
   test.skip(isMobile, "Recorrido completo en escritorio");
 
+  // Desde la vista general (/ca), la búsqueda rápida lleva a /ca/documents?q=...
   await page.goto("/ca");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await page.getByLabel("Cerca ràpida de documents municipals").fill("Ple");
+  await page.getByRole("button", { name: "Cercar" }).click();
+  await expect(page).toHaveURL(/\/ca\/documents\?q=Ple$/);
+
+  await page.goto("/ca/documents");
   // Con 14 documentos en el seed y tandas de 8, aparece Mostrar més
   await expect(page.getByRole("article")).toHaveCount(8);
   await page.getByRole("button", { name: "Mostrar més" }).click();
   await expect(page.getByRole("article")).toHaveCount(14);
 
   // Filtrar por categoría desde el menú lateral
-  await page.getByRole("link", { name: "Plens i ordres del dia" }).click();
-  await expect(page).toHaveURL(/\/ca\?categoria=plens$/);
+  await page.getByRole("link", { name: "Plens i ordres del dia" }).first().click();
+  await expect(page).toHaveURL(/\/ca\/documents\?categoria=plens$/);
   await expect(page.getByRole("article")).toHaveCount(3);
 
   // Abrir ficha de documento y comprobar accesibilidad WCAG 2.1 AA
@@ -170,7 +179,11 @@ test("cuentas sin contraseña, seguimiento en tiempo real, avisos y borrado RGPD
   expect(unauth.status()).toBe(401);
 
   const testEmail = `veina-${Date.now()}@exemple.cat`;
-  await page.goto("/ca/opcions?tab=compte");
+  // Sin sesión, la pestaña Compte no aparece en Opcions y el botón de acceso lleva a /login
+  await page.goto("/ca/opcions");
+  await expect(page.getByRole("tab", { name: "Compte" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/ca\/login$/);
   await assertAccessiblePage(page);
 
   // Solicitar código OTP de 6 dígitos y verificar error ante código erróneo y acceso con código válido
@@ -205,14 +218,16 @@ test("cuentas sin contraseña, seguimiento en tiempo real, avisos y borrado RGPD
   await page.getByRole("button", { name: "Marcar tots com a llegits" }).click();
   await expect(page.getByText("Tots els avisos marcats com a llegits.")).toBeVisible();
 
-  // Borrado completo RGPD desde Opcions -> Compte con ConfirmDialog
+  // Borrado completo RGPD desde Opcions -> Compte con ConfirmDialog (pestaña visible al haber sesión)
   await page.goto("/ca/opcions?tab=compte");
+  await expect(page.getByRole("tab", { name: "Compte" })).toBeVisible();
   await expect(page.getByText(testEmail)).toBeVisible();
   await page.getByRole("button", { name: "Esborrar compte" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Esborrar compte" }).click();
   await expect(page.getByText("Compte i dades eliminats completament.")).toBeVisible();
+  await expect(page).toHaveURL(/\/ca\/login$/);
   await expect(page.getByLabel("Correu electrònic")).toBeVisible();
 });
 
@@ -229,7 +244,7 @@ test("panel de administración: aislamiento de permisos (401/403/404) y moderaci
 
   // 2. Usuario normal (member): no ve enlace, API 403 y /admin 404
   const memberEmail = `member-${Date.now()}@exemple.cat`;
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByLabel("Correu electrònic").fill(memberEmail);
   await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
@@ -240,7 +255,7 @@ test("panel de administración: aislamiento de permisos (401/403/404) y moderaci
   await page.request.delete("/api/account");
 
   // 3. Administrador (ADMIN_EMAILS): entra, crea documento, lo retira y revisa pestañas
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByLabel("Correu electrònic").fill("admin@tecamunicipal.cat");
   await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
@@ -307,8 +322,12 @@ test("cambio de idioma CA <-> ES mantiene la pantalla y query string y cumple WC
   await expect(page).toHaveTitle(/Opciones e información/);
   await assertAccessiblePage(page);
 
-  // Comprobar portada en castellano
+  // Comprobar portada (vista general) y catálogo en castellano
   await page.goto("/es");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("¿Qué quieres consultar hoy?");
+  await assertAccessiblePage(page);
+
+  await page.goto("/es/documents");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Documentación municipal");
   await assertAccessiblePage(page);
 });
@@ -351,7 +370,7 @@ test("Passkey WebAuthn (registro + logout + login con huella/dispositivo) y cana
 
   // Entrar con enlace local, registrar Passkey, salir y volver a entrar con Passkey
   const email = `passkey-${Date.now()}@exemple.cat`;
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByLabel("Correu electrònic").fill(email);
   await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
@@ -363,9 +382,9 @@ test("Passkey WebAuthn (registro + logout + login con huella/dispositivo) y cana
   await page.getByRole("button", { name: "Afegir aquest dispositiu" }).click();
   await expect(page.getByText("Portàtil de prova")).toBeVisible();
 
-  // Cerrar sesión y volver a entrar únicamente con la Passkey
+  // Cerrar sesión y volver a entrar únicamente con la Passkey desde /ca/login
   await page.request.post("/api/auth/logout");
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByRole("button", { name: "Entrar amb empremta o clau d’accés" }).click();
   await expect(page).toHaveURL(/\/ca\/seguiment$/);
 

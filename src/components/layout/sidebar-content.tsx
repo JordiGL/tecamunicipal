@@ -14,13 +14,14 @@ import {
   HandCoins,
   Inbox,
   Landmark,
-  LogIn,
+  LayoutDashboard,
   LogOut,
   Megaphone,
   Moon,
   Settings,
   Shield,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -77,17 +78,17 @@ const NAV_GROUPS: NavGroup[] = [
     id: "activity",
     icon: Landmark,
     items: [
-      { id: "plens", href: "/?categoria=plens", labelKey: "plens", icon: Gavel, category: "plens" },
-      { id: "ordenances", href: "/?categoria=ordenances", labelKey: "ordenances", icon: BookOpen, category: "ordenances" },
-      { id: "bans", href: "/?categoria=bans", labelKey: "bans", icon: Megaphone, category: "bans" },
+      { id: "plens", href: "/documents?categoria=plens", labelKey: "plens", icon: Gavel, category: "plens" },
+      { id: "ordenances", href: "/documents?categoria=ordenances", labelKey: "ordenances", icon: BookOpen, category: "ordenances" },
+      { id: "bans", href: "/documents?categoria=bans", labelKey: "bans", icon: Megaphone, category: "bans" },
     ],
   },
   {
     id: "grantsAndContracts",
     icon: Briefcase,
     items: [
-      { id: "subvencions", href: "/?categoria=subvencions", labelKey: "subvencions", icon: HandCoins, category: "subvencions" },
-      { id: "licitacions", href: "/?categoria=licitacions", labelKey: "licitacions", icon: FileSpreadsheet, category: "licitacions" },
+      { id: "subvencions", href: "/documents?categoria=subvencions", labelKey: "subvencions", icon: HandCoins, category: "subvencions" },
+      { id: "licitacions", href: "/documents?categoria=licitacions", labelKey: "licitacions", icon: FileSpreadsheet, category: "licitacions" },
     ],
   },
   {
@@ -118,7 +119,7 @@ export function SidebarContent({
   const router = useRouter();
   const currentLocale = useLocale() as Locale;
   const searchParams = useSearchParams();
-  const activeCategory = pathname === "/" ? searchParams.get("categoria") : null;
+  const activeCategory = pathname === "/documents" ? searchParams.get("categoria") : null;
 
   const [openGroups, setOpenGroups] = useOpenGroups();
   const { isDark, toggleTheme } = useThemePreference(initialTheme);
@@ -155,7 +156,9 @@ export function SidebarContent({
     router.replace(qs ? `${pathname}?${qs}` : pathname, { locale });
   }
 
-  const isAllDocumentsActive = pathname === "/" && !activeCategory;
+  const isOverviewActive = pathname === "/";
+  const isAllDocumentsActive = pathname === "/documents" && !activeCategory;
+  const isLoginActive = pathname.startsWith("/login");
   const isOptionsActive =
     pathname.startsWith("/opcions") ||
     pathname.startsWith("/sobre") ||
@@ -168,7 +171,7 @@ export function SidebarContent({
       <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-3.5 lg:px-4">
         <Link
           href="/"
-          onClick={onCloseMobile && isAllDocumentsActive ? onCloseMobile : undefined}
+          onClick={onCloseMobile && isOverviewActive ? onCloseMobile : undefined}
           className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span
@@ -196,14 +199,17 @@ export function SidebarContent({
             </Button>
           ) : (
             <Button
-              variant="outline"
+              variant={isLoginActive ? "default" : "outline"}
               size="icon"
               asChild
-              aria-label={tNav("signIn")}
+              aria-label={tNav("signInShort")}
               title={tNav("signIn")}
             >
-              <Link href="/opcions?tab=compte">
-                <LogIn className="size-[18px]" aria-hidden />
+              <Link
+                href="/login"
+                onClick={onCloseMobile && isLoginActive ? onCloseMobile : undefined}
+              >
+                <UserRound className="size-[18px]" aria-hidden />
               </Link>
             </Button>
           )}
@@ -232,20 +238,37 @@ export function SidebarContent({
           {tNav("menuLabel")}
         </p>
 
-        <Link
-          href="/"
-          onClick={onCloseMobile && isAllDocumentsActive ? onCloseMobile : undefined}
-          aria-current={isAllDocumentsActive ? "page" : undefined}
-          className={cn(
-            "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            isAllDocumentsActive
-              ? "border-transparent bg-muted-strong font-semibold text-foreground"
-              : "border-border bg-muted/20 font-medium text-foreground hover:bg-hover",
-          )}
-        >
-          <FileText className="size-[18px] shrink-0" aria-hidden />
-          <span className="truncate">{tNav("documents")}</span>
-        </Link>
+        <div className="space-y-2">
+          <Link
+            href="/"
+            onClick={onCloseMobile && isOverviewActive ? onCloseMobile : undefined}
+            aria-current={isOverviewActive ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isOverviewActive
+                ? "border-transparent bg-muted-strong font-semibold text-foreground"
+                : "border-border bg-muted/20 font-medium text-foreground hover:bg-hover",
+            )}
+          >
+            <LayoutDashboard className="size-[18px] shrink-0" aria-hidden />
+            <span className="truncate">{tNav("overview")}</span>
+          </Link>
+
+          <Link
+            href="/documents"
+            onClick={onCloseMobile && isAllDocumentsActive ? onCloseMobile : undefined}
+            aria-current={isAllDocumentsActive ? "page" : undefined}
+            className={cn(
+              "flex min-h-11 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isAllDocumentsActive
+                ? "border-transparent bg-muted-strong font-semibold text-foreground"
+                : "border-border bg-muted/20 font-medium text-foreground hover:bg-hover",
+            )}
+          >
+            <FileText className="size-[18px] shrink-0" aria-hidden />
+            <span className="truncate">{tNav("documents")}</span>
+          </Link>
+        </div>
 
         <div className="space-y-2.5">
           {NAV_GROUPS.map((group) => {
@@ -285,7 +308,7 @@ export function SidebarContent({
                     {group.items.map((item) => {
                       const ItemIcon = item.icon;
                       const active = item.category
-                        ? pathname === "/" && activeCategory === item.category
+                        ? pathname === "/documents" && activeCategory === item.category
                         : Boolean(item.matchPath && pathname.startsWith(item.matchPath));
                       return (
                         <Link

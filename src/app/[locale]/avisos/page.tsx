@@ -51,7 +51,7 @@ export default async function AlertsPage({
         </p>
         <div className="mt-6 flex w-full justify-end">
           <Button asChild>
-            <Link href="/opcions?tab=compte">{t("signInAction")}</Link>
+            <Link href="/login">{t("signInAction")}</Link>
           </Button>
         </div>
       </section>

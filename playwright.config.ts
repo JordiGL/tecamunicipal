@@ -26,5 +26,10 @@ export default defineConfig({
     url: "http://localhost:3100/ca",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
+    env: {
+      ...process.env,
+      ALLOW_DEV_MAGIC_LINK: "true",
+      RESEND_API_KEY: "",
+    },
   },
 });

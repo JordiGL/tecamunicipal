@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
 
 function getMobileTitleKey(
   pathname: string,
-): "documents" | "tracking" | "alerts" | "options" | "admin" | "about" | "removal" | "privacy" {
+): "overview" | "documents" | "login" | "tracking" | "alerts" | "options" | "admin" | "about" | "removal" | "privacy" {
+  if (pathname.startsWith("/documents")) return "documents";
+  if (pathname.startsWith("/login")) return "login";
   if (pathname.startsWith("/seguiment")) return "tracking";
   if (pathname.startsWith("/avisos")) return "alerts";
   if (pathname.startsWith("/opcions")) return "options";
@@ -23,7 +25,7 @@ function getMobileTitleKey(
   if (pathname.startsWith("/sobre")) return "about";
   if (pathname.startsWith("/retirada")) return "removal";
   if (pathname.startsWith("/privacitat")) return "privacy";
-  return "documents";
+  return "overview";
 }
 
 export function AppShell({
@@ -92,7 +94,7 @@ export function AppShell({
         </Button>
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-sm font-bold text-foreground">
-            {mobileTitleKey === "documents" ? APP.name : tNav(mobileTitleKey)}
+            {mobileTitleKey === "overview" ? APP.name : tNav(mobileTitleKey)}
           </p>
         </div>
       </header>
@@ -134,7 +136,7 @@ export function AppShell({
       {/* Contenido principal con fondo de cuadrícula sutil y tarjetas legibles */}
       <div className="bg-grid-subtle lg:pl-[280px]">
         <div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-7xl flex-col justify-between px-4 py-6 lg:min-h-dvh lg:px-8 lg:py-8">
-          <main id="main-content" className="min-w-0 flex-1">
+          <main id="main-content" className="flex min-w-0 flex-1 flex-col">
             {children}
           </main>
 

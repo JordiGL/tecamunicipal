@@ -137,7 +137,7 @@ export function TrackingTopics({
               </>
             ) : (
               <Button size="sm" asChild>
-                <Link href="/opcions?tab=compte">{t("signInAction")}</Link>
+                <Link href="/login">{t("signInAction")}</Link>
               </Button>
             )}
           </div>
@@ -265,7 +265,7 @@ export function TrackingTopics({
                             </strong>
                           </span>
                           <Button variant="outline" size="sm" asChild>
-                            <Link href="/opcions?tab=compte">
+                            <Link href="/login">
                               {t("signInAction")}
                             </Link>
                           </Button>
@@ -299,7 +299,7 @@ export function TrackingTopics({
             />
             <InnerBlock className="flex justify-end">
               <Button variant="outline" asChild>
-                <Link href="/">{t("goToDocuments")}</Link>
+                <Link href="/documents">{t("goToDocuments")}</Link>
               </Button>
             </InnerBlock>
           </Block>

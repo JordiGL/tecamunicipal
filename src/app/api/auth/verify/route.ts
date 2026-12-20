@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const verified = await verifyMagicLinkAndCreateSession(token, safeLocale);
     if (!verified) {
       return NextResponse.redirect(
-        new URL(`/${safeLocale}/opcions?tab=compte&auth=invalid`, origin),
+        new URL(`/${safeLocale}/login?auth=invalid`, origin),
       );
     }
 
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET /api/auth/verify failed:", error instanceof Error ? error.message : "unknown");
     return NextResponse.redirect(
-      new URL(`/${safeLocale}/opcions?tab=compte&auth=error`, origin),
+      new URL(`/${safeLocale}/login?auth=error`, origin),
     );
   }
 }
