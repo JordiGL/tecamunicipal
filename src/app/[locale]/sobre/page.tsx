@@ -31,18 +31,10 @@ export default async function AboutPage({
   const domain = getAppDomain();
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {t("pageTitle")}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t("pageDescription", { appName: APP.name })}
-        </p>
-      </div>
-
+    <>
+      <h1 className="sr-only">{t("pageTitle")}</h1>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Block className="space-y-4">
+        <Block className="space-y-4 bg-card shadow-sm">
           <BlockHeader
             icon={<Landmark />}
             title={t("missionTitle")}
@@ -70,7 +62,7 @@ export default async function AboutPage({
           </div>
         </Block>
 
-        <Block id="suport" className="space-y-4">
+        <Block id="suport" className="space-y-4 bg-card shadow-sm">
           <BlockHeader
             icon={<HeartHandshake />}
             title={t("supportTitle")}
@@ -89,6 +81,6 @@ export default async function AboutPage({
           </InnerBlock>
         </Block>
       </div>
-    </div>
+    </>
   );
 }

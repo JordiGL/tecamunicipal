@@ -44,16 +44,8 @@ export default async function OptionsPage({
     : "system";
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {t("pageTitle")}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t("pageDescription")}
-        </p>
-      </div>
-
+    <>
+      <h1 className="sr-only">{t("pageTitle")}</h1>
       <Suspense fallback={null}>
         <OptionsTabs
           initialTheme={initialTheme}
@@ -62,6 +54,6 @@ export default async function OptionsPage({
           initialPasskeys={initialPasskeys}
         />
       </Suspense>
-    </div>
+    </>
   );
 }

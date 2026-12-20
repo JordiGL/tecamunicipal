@@ -35,13 +35,16 @@ export function BlockHeader({
   icon,
   title,
   description,
+  as = "h2",
   className,
 }: {
   icon: React.ReactNode;
   title: string;
   description?: string;
+  as?: "h1" | "h2";
   className?: string;
 }) {
+  const Heading = as;
   return (
     <div className={cn("flex items-start gap-3", className)}>
       <span
@@ -51,7 +54,7 @@ export function BlockHeader({
         {icon}
       </span>
       <div className="min-w-0 space-y-0.5">
-        <h2 className="font-semibold text-foreground">{title}</h2>
+        <Heading className="font-semibold text-foreground">{title}</Heading>
         {description && (
           <p className="text-sm text-muted-foreground">{description}</p>
         )}

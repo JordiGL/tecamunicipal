@@ -138,7 +138,7 @@ export function AppShell({
             {children}
           </main>
 
-          <footer className="mt-12 border-t border-border pt-4 text-xs text-muted-foreground">
+          <footer className="mt-8 rounded-2xl border border-border bg-card px-4 py-3.5 text-xs text-muted-foreground shadow-sm lg:px-5">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
               <p>{tCommon("independentNotice")}</p>
               <div className="flex flex-wrap items-center gap-4">

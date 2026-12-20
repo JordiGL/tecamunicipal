@@ -38,34 +38,23 @@ export default async function AlertsPage({
 
   if (!user) {
     return (
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            {t("pageTitle")}
-          </h1>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            {t("pageDescription")}
-          </p>
+      <section className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card px-6 py-12 text-center shadow-sm">
+        <span
+          aria-hidden
+          className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary"
+        >
+          <Bell className="size-6" />
+        </span>
+        <h1 className="font-semibold text-foreground">{t("signInTitle")}</h1>
+        <p className="mt-1.5 max-w-prose text-sm text-muted-foreground">
+          {t("signInDescription")}
+        </p>
+        <div className="mt-6 flex w-full justify-end">
+          <Button asChild>
+            <Link href="/opcions?tab=compte">{t("signInAction")}</Link>
+          </Button>
         </div>
-
-        <section className="flex flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-12 text-center shadow-sm">
-          <span
-            aria-hidden
-            className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary"
-          >
-            <Bell className="size-6" />
-          </span>
-          <h2 className="font-semibold text-foreground">{t("signInTitle")}</h2>
-          <p className="mt-1.5 max-w-prose text-sm text-muted-foreground">
-            {t("signInDescription")}
-          </p>
-          <div className="mt-6 flex w-full justify-end">
-            <Button asChild>
-              <Link href="/opcions?tab=compte">{t("signInAction")}</Link>
-            </Button>
-          </div>
-        </section>
-      </div>
+      </section>
     );
   }
 
@@ -74,21 +63,10 @@ export default async function AlertsPage({
   const notifications = await listUserNotifications(user.id, filter);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {t("pageTitle")}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t("pageDescription")}
-        </p>
-      </div>
-
-      <AlertsInbox
-        key={filter}
-        initialData={notifications}
-        initialFilter={filter}
-      />
-    </div>
+    <AlertsInbox
+      key={filter}
+      initialData={notifications}
+      initialFilter={filter}
+    />
   );
 }

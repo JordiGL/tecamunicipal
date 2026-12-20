@@ -101,55 +101,47 @@ export function TrackingTopics({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            {t("pageTitle")}
-          </h1>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            {t("pageDescription")}
-          </p>
-        </div>
-
-        <div className="ml-auto flex flex-wrap justify-end gap-2">
-          {isAuthenticated ? (
-            <>
-              {activeTopics.length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busyAll}
-                  onClick={handlePauseAllToggle}
-                >
-                  {allPaused ? (
-                    <Play className="size-4" aria-hidden />
-                  ) : (
-                    <Pause className="size-4" aria-hidden />
-                  )}
-                  <span>{allPaused ? t("resumeAll") : t("pauseAll")}</span>
-                </Button>
-              )}
-              <Button asChild>
-                <Link href="/avisos">{t("goToAlerts")}</Link>
-              </Button>
-            </>
-          ) : (
-            <Button asChild>
-              <Link href="/opcions?tab=compte">{t("signInAction")}</Link>
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Dos columnas independientes según BLOQUES.md */}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Block className="space-y-4 bg-card">
+    /* Dos columnas independientes según BLOQUES.md */
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <Block className="space-y-4 bg-card shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <BlockHeader
+            as="h1"
             icon={<Bookmark />}
-            title={t("blockTitle")}
-            description={t("blockDescription")}
+            title={t("pageTitle")}
+            description={t("pageDescription")}
           />
+
+          <div className="ml-auto flex flex-wrap justify-end gap-2">
+            {isAuthenticated ? (
+              <>
+                {activeTopics.length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={busyAll}
+                    onClick={handlePauseAllToggle}
+                  >
+                    {allPaused ? (
+                      <Play className="size-4" aria-hidden />
+                    ) : (
+                      <Pause className="size-4" aria-hidden />
+                    )}
+                    <span>{allPaused ? t("resumeAll") : t("pauseAll")}</span>
+                  </Button>
+                )}
+                <Button size="sm" asChild>
+                  <Link href="/avisos">{t("goToAlerts")}</Link>
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" asChild>
+                <Link href="/opcions?tab=compte">{t("signInAction")}</Link>
+              </Button>
+            )}
+          </div>
+        </div>
 
           <div className="space-y-3">
             {topics.map((topic) => {
@@ -288,7 +280,7 @@ export function TrackingTopics({
         </Block>
 
         <div className="space-y-4">
-          <Block className="space-y-4 bg-card">
+          <Block className="space-y-4 bg-card shadow-sm">
             <BlockHeader
               icon={<Info />}
               title={
@@ -312,7 +304,7 @@ export function TrackingTopics({
             </InnerBlock>
           </Block>
 
-          <Block className="space-y-4 bg-card">
+          <Block className="space-y-4 bg-card shadow-sm">
             <BlockHeader
               icon={<Rss />}
               title={t("rssTitle")}
@@ -333,6 +325,5 @@ export function TrackingTopics({
           </Block>
         </div>
       </div>
-    </div>
   );
 }

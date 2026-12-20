@@ -117,19 +117,19 @@ export function DocumentsIndexShell({
   }
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <div className="space-y-3 border-b border-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="font-semibold text-foreground">
-              {t("resultsLabel")}
-            </h2>
+            <h1 className="font-semibold text-foreground">
+              {t("pageTitle")}
+            </h1>
             <Badge tone="primary" className="tabular-nums">
               {initialData.total}
             </Badge>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -169,6 +169,10 @@ export function DocumentsIndexShell({
                 ]}
               />
             </div>
+
+            <Button size="sm" asChild>
+              <Link href="/seguiment">{t("primaryAction")}</Link>
+            </Button>
           </div>
         </div>
 

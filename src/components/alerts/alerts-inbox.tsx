@@ -78,10 +78,11 @@ export function AlertsInbox({
   }
 
   return (
-    <Block className="space-y-4 bg-card">
+    <Block className="space-y-4 bg-card shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <BlockHeader
+            as="h1"
             icon={<Bell />}
             title={t("pageTitle")}
             description={t("pageDescription")}

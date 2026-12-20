@@ -28,20 +28,12 @@ export default async function RemovalPage({
   const t = await getTranslations("removal");
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {t("pageTitle")}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t("pageDescription")}
-        </p>
-      </div>
-
+    <>
+      <h1 className="sr-only">{t("pageTitle")}</h1>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <RemovalForm />
+        <RemovalForm className="bg-card shadow-sm" />
 
-        <Block>
+        <Block className="bg-card shadow-sm">
           <BlockHeader
             icon={<ShieldAlert />}
             title={t("criteriaTitle")}
@@ -49,6 +41,6 @@ export default async function RemovalPage({
           />
         </Block>
       </div>
-    </div>
+    </>
   );
 }

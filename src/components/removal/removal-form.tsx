@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Block, BlockHeader, InnerBlock } from "@/components/ui/block";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { removalRequestSchema } from "@/lib/removal-schema";
 
 interface FieldErrors {
@@ -26,9 +27,11 @@ function createClientRequestId(): string {
 export function RemovalForm({
   initialReference = "",
   initialExpedient = "",
+  className,
 }: {
   initialReference?: string;
   initialExpedient?: string;
+  className?: string;
 }) {
   const t = useTranslations("removal");
   const [reference, setReference] = useState(initialReference);
@@ -99,7 +102,7 @@ export function RemovalForm({
   }
 
   return (
-    <Block className="space-y-4">
+    <Block className={cn("space-y-4", className)}>
       <BlockHeader
         icon={<Mail />}
         title={t("formTitle")}

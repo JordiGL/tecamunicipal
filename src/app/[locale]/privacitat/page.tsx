@@ -29,21 +29,12 @@ export default async function PrivacyPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("privacy");
-  const domain = getAppDomain();
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-foreground">
-          {t("pageTitle")}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t("pageDescription", { appName: APP.name, domain })}
-        </p>
-      </div>
-
+    <>
+      <h1 className="sr-only">{t("pageTitle")}</h1>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Block className="space-y-4">
+        <Block className="space-y-4 bg-card shadow-sm">
           <BlockHeader
             icon={<ShieldCheck />}
             title={t("publicBlockTitle")}
@@ -56,7 +47,7 @@ export default async function PrivacyPage({
           </InnerBlock>
         </Block>
 
-        <Block className="space-y-4">
+        <Block className="space-y-4 bg-card shadow-sm">
           <BlockHeader
             icon={<Lock />}
             title={t("accountsBlockTitle")}
@@ -82,6 +73,6 @@ export default async function PrivacyPage({
           </div>
         </Block>
       </div>
-    </div>
+    </>
   );
 }
