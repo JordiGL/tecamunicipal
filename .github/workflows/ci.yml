@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tecamunicipal
+          POSTGRES_PASSWORD: tecamunicipal_ci
+          POSTGRES_DB: tecamunicipal_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://tecamunicipal:tecamunicipal_ci@127.0.0.1:5432/tecamunicipal_ci?schema=public
+      ALLOW_DEV_MAGIC_LINK: "true"
+      ADMIN_EMAILS: "admin@tecamunicipal.cat"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run db:seed
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run depcruise
+      - run: npm run build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Audit dependencies
+        run: npm audit --audit-level=critical

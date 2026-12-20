@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentStatus {
+  PUBLISHED
+  HIDDEN
+  REMOVED
+}
+
+enum RemovalStatus {
+  PENDING
+  RESOLVED
+  REJECTED
+}
+
+enum UserRole {
+  MEMBER
+  ADMIN
+}
+
+enum AlertFrequency {
+  IMMEDIATE
+  DAILY
+  WEEKLY
+}
+
+model Source {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  baseUrl   String
+  active    Boolean    @default(true)
+  documents Document[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Category {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  sortOrder     Int            @default(0)
+  documents     Document[]
+  subscriptions Subscription[]
+}
+
+model Document {
+  id            String         @id @default(cuid())
+  title         String
+  summary       String
+  docType       String
+  expedientCode String         @unique
+  publishedAt   DateTime
+  officialUrl   String
+  status        DocumentStatus @default(PUBLISHED)
+  categoryId    String
+  sourceId      String
+  category      Category       @relation(fields: [categoryId], references: [id])
+  source        Source         @relation(fields: [sourceId], references: [id])
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([categoryId, status, publishedAt(sort: Desc)])
+}
+
+model RemovalRequest {
+  id              String        @id @default(cuid())
+  clientRequestId String        @unique
+  reference       String
+  expedient       String?
+  reason          String
+  email           String?
+  status          RemovalStatus @default(PENDING)
+  createdAt       DateTime      @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model User {
+  id            String           @id @default(cuid())
+  email         String           @unique
+  role          UserRole         @default(MEMBER)
+  locale        String           @default("ca")
+  sessions      Session[]
+  magicLinks    MagicLinkToken[]
+  subscriptions Subscription[]
+  notifications Notification[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  email     String
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email])
+}
+
+model Subscription {
+  id         String         @id @default(cuid())
+  userId     String
+  categoryId String
+  frequency  AlertFrequency @default(IMMEDIATE)
+  paused     Boolean        @default(false)
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@unique([userId, categoryId])
+  @@index([userId])
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  userId     String
+  documentId String
+  readAt     DateTime?
+  sentAt     DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, documentId])
+  @@index([userId, readAt, createdAt(sort: Desc)])
+}

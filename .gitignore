@@ -8,5 +8,9 @@ playwright-report/
 !.env.example
 .vercel
 *.tsbuildinfo
+next-env.d.ts
+*.log
 .DS_Store
+Thumbs.db
 backups/
+src/generated/prisma/

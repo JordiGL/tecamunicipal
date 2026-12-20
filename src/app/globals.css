@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;
+
+  /* Marca: Arxiu Terracota (cálida, neutros papel y acción teja). */
+  --primary: #b54524;
+  --primary-foreground: #ffffff;
+  --ring: #b54524;
+
+  /* Superficies y texto. */
+  --background: #faf8f5;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --secondary: #f2eee8;
+  --secondary-foreground: #1c1917;
+  --muted: #f2eee8;
+  --muted-strong: #e5ded3;
+  --muted-foreground: #5c544b;
+  --accent: #f2eee8;
+  --accent-foreground: #1c1917;
+  --hover: #f2eee8;
+  --segment: #ffffff;
+  --border: #d5cdc1;
+  --input: #9d9284;
+
+  /* Con significado: no cambian con la marca (contraste >= 4,5:1 sobre fondos cálidos). */
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #047857;
+  --warning: #92400e;
+  --danger: #b91c1c;
+}
+
+.dark {
+  --primary: #e06d47;
+  --primary-foreground: #141210;
+  --ring: #e06d47;
+  --background: #141210;
+  --foreground: #f5f2ed;
+  --card: #1e1b18;
+  --card-foreground: #f5f2ed;
+  --popover: #1e1b18;
+  --popover-foreground: #f5f2ed;
+  --secondary: #2a2520;
+  --secondary-foreground: #f5f2ed;
+  --muted: #2a2520;
+  --muted-strong: #38312b;
+  --muted-foreground: #b2a89c;
+  --accent: #2a2520;
+  --accent-foreground: #f5f2ed;
+  --hover: #25211d;
+  --segment: #3d352e;
+  --border: #3a332d;
+  --input: #63584e;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+}
+
+/* Cada color y fuente, con su nombre semántico en Tailwind (`bg-card`, `text-danger`…). */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-hover: var(--hover);
+  --color-segment: var(--segment);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+}
+
+/* Fondo con cuadrícula muy sutil para el área principal, siempre a partir del token border. */
+.bg-grid-subtle {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--border) 35%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--border) 35%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 28px 28px;
+}
+
+/* Cambio de apariencia suave (ANIMACIONES.md: 200 ms). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+/* Respaldo suave cuando el navegador no soporta View Transitions. */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 200ms !important;
+  transition-timing-function: ease-out !important;
+}
+
+/* «Reducir movimiento»: todo cambia al instante, salvo los indicadores de carga. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
