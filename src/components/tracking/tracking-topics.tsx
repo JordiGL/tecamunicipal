@@ -299,7 +299,7 @@ export function TrackingTopics({
             />
             <InnerBlock className="flex justify-end">
               <Button variant="outline" asChild>
-                <Link href="/">{t("goToDocuments")}</Link>
+                <Link href="/documents">{t("goToDocuments")}</Link>
               </Button>
             </InnerBlock>
           </Block>

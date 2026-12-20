@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES = [
   "/ca",
+  "/ca/documents",
   "/ca/seguiment",
   "/ca/avisos",
   "/ca/opcions",
@@ -123,21 +124,28 @@ test("el botón de tema claro/oscuro alterna repetidamente, persiste y se sincro
   await expect(page.getByRole("button", { name: "Canviar a tema fosc" })).toBeVisible();
 });
 
-test("catálogo público: filtra por URL, pagina con Mostrar més, abre ficha accesible y envía retirada real", async ({
+test("catálogo público: vista general busca rápido, filtra por URL, pagina con Mostrar més, abre ficha accesible y envía retirada real", async ({
   page,
   isMobile,
 }) => {
   test.skip(isMobile, "Recorrido completo en escritorio");
 
+  // Desde la vista general (/ca), la búsqueda rápida lleva a /ca/documents?q=...
   await page.goto("/ca");
+  await expect(page.getByRole("article")).toHaveCount(5);
+  await page.getByLabel("Cerca ràpida de documents municipals").fill("Ple");
+  await page.getByRole("button", { name: "Cercar" }).click();
+  await expect(page).toHaveURL(/\/ca\/documents\?q=Ple$/);
+
+  await page.goto("/ca/documents");
   // Con 14 documentos en el seed y tandas de 8, aparece Mostrar més
   await expect(page.getByRole("article")).toHaveCount(8);
   await page.getByRole("button", { name: "Mostrar més" }).click();
   await expect(page.getByRole("article")).toHaveCount(14);
 
   // Filtrar por categoría desde el menú lateral
-  await page.getByRole("link", { name: "Plens i ordres del dia" }).click();
-  await expect(page).toHaveURL(/\/ca\?categoria=plens$/);
+  await page.getByRole("link", { name: "Plens i ordres del dia" }).first().click();
+  await expect(page).toHaveURL(/\/ca\/documents\?categoria=plens$/);
   await expect(page.getByRole("article")).toHaveCount(3);
 
   // Abrir ficha de documento y comprobar accesibilidad WCAG 2.1 AA
@@ -307,8 +315,12 @@ test("cambio de idioma CA <-> ES mantiene la pantalla y query string y cumple WC
   await expect(page).toHaveTitle(/Opciones e información/);
   await assertAccessiblePage(page);
 
-  // Comprobar portada en castellano
+  // Comprobar portada (vista general) y catálogo en castellano
   await page.goto("/es");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("¿Qué quieres consultar hoy?");
+  await assertAccessiblePage(page);
+
+  await page.goto("/es/documents");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Documentación municipal");
   await assertAccessiblePage(page);
 });

@@ -1,4 +1,5 @@
 import {
+  CATEGORY_SLUGS,
   isCategorySlug,
   parseDocumentFilters,
   type CategorySlug,
@@ -9,6 +10,7 @@ import {
   type StoredPublicDocument,
 } from "./documents.repository";
 import type {
+  HomeOverviewData,
   PublicDocumentItem,
   PublicDocumentListResult,
 } from "./documents.types";
@@ -76,4 +78,25 @@ export async function listPublishedDocumentSitemapEntries(
   repo: DocumentsRepository = prismaDocumentsRepository,
 ): Promise<{ id: string; updatedAt: Date }[]> {
   return repo.findPublishedIds();
+}
+
+const OVERVIEW_LATEST_LIMIT = 5;
+
+export async function getHomeOverviewData(
+  repo: DocumentsRepository = prismaDocumentsRepository,
+): Promise<HomeOverviewData> {
+  const data = await repo.findOverviewStats(OVERVIEW_LATEST_LIMIT);
+  const countsBySlug = new Map(
+    data.categoryCounts.map((entry) => [entry.slug, entry.count]),
+  );
+
+  return {
+    totalDocuments: data.totalDocuments,
+    latestDocuments: data.latestDocuments.map(toPublicDto),
+    categoryCounts: CATEGORY_SLUGS.map((slug) => ({
+      slug,
+      count: countsBySlug.get(slug) ?? 0,
+    })),
+    activeSources: data.activeSources,
+  };
 }

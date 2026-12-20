@@ -23,12 +23,20 @@ export interface StoredPublicDocument {
   source: { name: string; baseUrl: string };
 }
 
+export interface StoredOverviewData {
+  totalDocuments: number;
+  latestDocuments: StoredPublicDocument[];
+  categoryCounts: { slug: string; count: number }[];
+  activeSources: { id: string; name: string; baseUrl: string }[];
+}
+
 export interface DocumentsRepository {
   findPublished(
     criteria: DocumentQueryCriteria,
   ): Promise<{ items: StoredPublicDocument[]; total: number }>;
   findPublishedById(id: string): Promise<StoredPublicDocument | null>;
   findPublishedIds(): Promise<{ id: string; updatedAt: Date }[]>;
+  findOverviewStats(latestLimit: number): Promise<StoredOverviewData>;
 }
 
 const PUBLIC_SELECT = {
@@ -100,5 +108,44 @@ export const prismaDocumentsRepository: DocumentsRepository = {
       orderBy: { publishedAt: "desc" },
       take: 1000,
     });
+  },
+
+  async findOverviewStats(latestLimit) {
+    const db = getDb();
+    const [latestDocuments, totalDocuments, categories, activeSources] =
+      await Promise.all([
+        db.document.findMany({
+          where: { status: DocumentStatus.PUBLISHED },
+          select: PUBLIC_SELECT,
+          orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+          take: latestLimit,
+        }),
+        db.document.count({ where: { status: DocumentStatus.PUBLISHED } }),
+        db.category.findMany({
+          select: {
+            slug: true,
+            _count: {
+              select: {
+                documents: { where: { status: DocumentStatus.PUBLISHED } },
+              },
+            },
+          },
+        }),
+        db.source.findMany({
+          where: { active: true },
+          select: { id: true, name: true, baseUrl: true },
+          orderBy: { name: "asc" },
+        }),
+      ]);
+
+    return {
+      totalDocuments,
+      latestDocuments,
+      categoryCounts: categories.map((cat) => ({
+        slug: cat.slug,
+        count: cat._count.documents,
+      })),
+      activeSources,
+    };
   },
 };

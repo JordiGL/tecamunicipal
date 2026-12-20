@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 
 function getMobileTitleKey(
   pathname: string,
-): "documents" | "tracking" | "alerts" | "options" | "admin" | "about" | "removal" | "privacy" {
+): "overview" | "documents" | "tracking" | "alerts" | "options" | "admin" | "about" | "removal" | "privacy" {
+  if (pathname.startsWith("/documents")) return "documents";
   if (pathname.startsWith("/seguiment")) return "tracking";
   if (pathname.startsWith("/avisos")) return "alerts";
   if (pathname.startsWith("/opcions")) return "options";
@@ -23,7 +24,7 @@ function getMobileTitleKey(
   if (pathname.startsWith("/sobre")) return "about";
   if (pathname.startsWith("/retirada")) return "removal";
   if (pathname.startsWith("/privacitat")) return "privacy";
-  return "documents";
+  return "overview";
 }
 
 export function AppShell({
@@ -92,7 +93,7 @@ export function AppShell({
         </Button>
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-sm font-bold text-foreground">
-            {mobileTitleKey === "documents" ? APP.name : tNav(mobileTitleKey)}
+            {mobileTitleKey === "overview" ? APP.name : tNav(mobileTitleKey)}
           </p>
         </div>
       </header>
