@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const ROUTES = [
   "/ca",
+  "/ca/login",
   "/ca/seguiment",
   "/ca/avisos",
   "/ca/opcions",
@@ -170,7 +171,11 @@ test("cuentas sin contraseña, seguimiento en tiempo real, avisos y borrado RGPD
   expect(unauth.status()).toBe(401);
 
   const testEmail = `veina-${Date.now()}@exemple.cat`;
-  await page.goto("/ca/opcions?tab=compte");
+  // Sin sesión, la pestaña Compte no aparece en Opcions y el botón de acceso lleva a /login
+  await page.goto("/ca/opcions");
+  await expect(page.getByRole("tab", { name: "Compte" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/ca\/login$/);
   await assertAccessiblePage(page);
 
   // Solicitar código OTP de 6 dígitos y verificar error ante código erróneo y acceso con código válido
@@ -205,14 +210,16 @@ test("cuentas sin contraseña, seguimiento en tiempo real, avisos y borrado RGPD
   await page.getByRole("button", { name: "Marcar tots com a llegits" }).click();
   await expect(page.getByText("Tots els avisos marcats com a llegits.")).toBeVisible();
 
-  // Borrado completo RGPD desde Opcions -> Compte con ConfirmDialog
+  // Borrado completo RGPD desde Opcions -> Compte con ConfirmDialog (pestaña visible al haber sesión)
   await page.goto("/ca/opcions?tab=compte");
+  await expect(page.getByRole("tab", { name: "Compte" })).toBeVisible();
   await expect(page.getByText(testEmail)).toBeVisible();
   await page.getByRole("button", { name: "Esborrar compte" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Esborrar compte" }).click();
   await expect(page.getByText("Compte i dades eliminats completament.")).toBeVisible();
+  await expect(page).toHaveURL(/\/ca\/login$/);
   await expect(page.getByLabel("Correu electrònic")).toBeVisible();
 });
 
@@ -229,7 +236,7 @@ test("panel de administración: aislamiento de permisos (401/403/404) y moderaci
 
   // 2. Usuario normal (member): no ve enlace, API 403 y /admin 404
   const memberEmail = `member-${Date.now()}@exemple.cat`;
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByLabel("Correu electrònic").fill(memberEmail);
   await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
@@ -240,7 +247,7 @@ test("panel de administración: aislamiento de permisos (401/403/404) y moderaci
   await page.request.delete("/api/account");
 
   // 3. Administrador (ADMIN_EMAILS): entra, crea documento, lo retira y revisa pestañas
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByLabel("Correu electrònic").fill("admin@tecamunicipal.cat");
   await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
@@ -351,7 +358,7 @@ test("Passkey WebAuthn (registro + logout + login con huella/dispositivo) y cana
 
   // Entrar con enlace local, registrar Passkey, salir y volver a entrar con Passkey
   const email = `passkey-${Date.now()}@exemple.cat`;
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByLabel("Correu electrònic").fill(email);
   await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
@@ -363,9 +370,9 @@ test("Passkey WebAuthn (registro + logout + login con huella/dispositivo) y cana
   await page.getByRole("button", { name: "Afegir aquest dispositiu" }).click();
   await expect(page.getByText("Portàtil de prova")).toBeVisible();
 
-  // Cerrar sesión y volver a entrar únicamente con la Passkey
+  // Cerrar sesión y volver a entrar únicamente con la Passkey desde /ca/login
   await page.request.post("/api/auth/logout");
-  await page.goto("/ca/opcions?tab=compte");
+  await page.goto("/ca/login");
   await page.getByRole("button", { name: "Entrar amb empremta o clau d’accés" }).click();
   await expect(page).toHaveURL(/\/ca\/seguiment$/);
 

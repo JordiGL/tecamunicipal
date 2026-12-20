@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
   if (!code || !state) {
     return NextResponse.redirect(
-      new URL(`/${APP.defaultLocale}/opcions?tab=compte&auth=error`, origin),
+      new URL(`/${APP.defaultLocale}/login?auth=error`, origin),
     );
   }
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const result = await completeGoogleOAuthFlow({ code, state, origin });
     if (!result.ok) {
       return NextResponse.redirect(
-        new URL(`/${result.locale}/opcions?tab=compte&auth=error`, origin),
+        new URL(`/${result.locale}/login?auth=error`, origin),
       );
     }
 
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET /api/auth/google/callback failed:", error instanceof Error ? error.message : "unknown");
     return NextResponse.redirect(
-      new URL(`/${APP.defaultLocale}/opcions?tab=compte&auth=error`, origin),
+      new URL(`/${APP.defaultLocale}/login?auth=error`, origin),
     );
   }
 }

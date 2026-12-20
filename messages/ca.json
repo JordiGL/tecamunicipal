@@ -19,6 +19,7 @@
   "nav": {
     "menuLabel": "Menú",
     "documents": "Documents",
+    "login": "Accés al compte",
     "tracking": "Seguiment",
     "alerts": "Avisos",
     "about": "Sobre el projecte",
@@ -28,6 +29,7 @@
     "options": "Opcions",
     "admin": "Administració",
     "signIn": "Compte i accés",
+    "signInShort": "Entrar",
     "signOut": "Tancar la sessió",
     "languageLabel": "Idioma",
     "toggleThemeToDark": "Canviar a tema fosc",
@@ -52,6 +54,22 @@
     "light": "Clar",
     "system": "Auto",
     "dark": "Fosc"
+  },
+  "login": {
+    "pageTitle": "Iniciar sessió",
+    "pageDescription": "Entra sense contrasenyes amb codi de 6 dígits al correu, empremta o clau d’accés, o amb Google.",
+    "cardTitle": "Accés al compte",
+    "cardSubtitle": "Entra o crea el compte en segons, sense contrasenyes.",
+    "dividerEmail": "o amb codi al correu",
+    "whyTitle": "Per a què serveix el compte?",
+    "perkAlertsTitle": "Avisos a mida",
+    "perkAlertsBody": "Rep un avís quan es publiqui un ple, una subvenció o un ban nou dels temes que triïs.",
+    "perkPasswordlessTitle": "Sense contrasenyes",
+    "perkPasswordlessBody": "Accés segur per codi de 6 dígits, empremta o Google. Si és el primer cop, el compte es crea sol.",
+    "perkPrivacyTitle": "Control total (RGPD)",
+    "perkPrivacyBody": "Només desem el correu i les teves preferències. Pots esborrar-ho tot en un clic.",
+    "rssPrompt": "No vols donar correu?",
+    "rssButton": "Canal RSS"
   },
   "options": {
     "pageTitle": "Opcions i informació",
