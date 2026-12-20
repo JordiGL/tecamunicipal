@@ -18,6 +18,7 @@
   },
   "nav": {
     "menuLabel": "Menú",
+    "overview": "Vista general",
     "documents": "Documents",
     "tracking": "Seguiment",
     "alerts": "Avisos",
@@ -131,6 +132,30 @@
       "deleteConfirm": "Esborrar compte",
       "deleteSuccess": "Compte i dades eliminats completament."
     }
+  },
+  "overview": {
+    "pageTitle": "Vista general",
+    "pageDescription": "Resum d’activitat municipal, cerca ràpida, últimes publicacions oficials i estat dels teus avisos.",
+    "searchTitle": "Què vols consultar avui?",
+    "searchDescription": "Cerca per títol, tema o expedient amb enllaç directe a la seu oficial.",
+    "searchLabel": "Cerca ràpida de documents municipals",
+    "searchPlaceholder": "Ex: pressupost 2027, subvencions habitatge, PLE-2026…",
+    "searchSubmit": "Cercar",
+    "latestTitle": "Últimes publicacions",
+    "latestDescription": "Les novetats més recents indexades de les fonts oficials.",
+    "totalBadge": "{count} totals",
+    "viewAllDocuments": "Veure tots els documents",
+    "alertsTitle": "Els teus avisos",
+    "alertsDescription": "Segueix temes o subscriu-te per RSS sense compte.",
+    "unreadAlertsLabel": "Avisos pendents",
+    "followedTopicsLabel": "Temes seguits",
+    "openAlerts": "Obrir bústia",
+    "visitorAlertsBody": "Pots rebre avisos per correu amb compte sense contrasenyes o seguir les novetats directament per RSS.",
+    "signInAction": "Entrar al compte",
+    "sourcesTitle": "Fonts oficials",
+    "sourcesDescription": "Només metadades netes, sense PDFs allotjats.",
+    "sourceActiveBadge": "Activa",
+    "sourcesEmpty": "Encara no hi ha fonts oficials actives."
   },
   "documents": {
     "pageTitle": "Documentació municipal",
@@ -322,7 +347,31 @@
       "fonts": "Fonts oficials",
       "retirades": "Sol·licituds de retirada"
     },
-    "documents": {
+    "overview": {
+    "pageTitle": "Vista general",
+    "pageDescription": "Resum d’activitat municipal, cerca ràpida, últimes publicacions oficials i estat dels teus avisos.",
+    "searchTitle": "Què vols consultar avui?",
+    "searchDescription": "Cerca per títol, tema o expedient amb enllaç directe a la seu oficial.",
+    "searchLabel": "Cerca ràpida de documents municipals",
+    "searchPlaceholder": "Ex: pressupost 2027, subvencions habitatge, PLE-2026…",
+    "searchSubmit": "Cercar",
+    "latestTitle": "Últimes publicacions",
+    "latestDescription": "Les novetats més recents indexades de les fonts oficials.",
+    "totalBadge": "{count} totals",
+    "viewAllDocuments": "Veure tots els documents",
+    "alertsTitle": "Els teus avisos",
+    "alertsDescription": "Segueix temes o subscriu-te per RSS sense compte.",
+    "unreadAlertsLabel": "Avisos pendents",
+    "followedTopicsLabel": "Temes seguits",
+    "openAlerts": "Obrir bústia",
+    "visitorAlertsBody": "Pots rebre avisos per correu amb compte sense contrasenyes o seguir les novetats directament per RSS.",
+    "signInAction": "Entrar al compte",
+    "sourcesTitle": "Fonts oficials",
+    "sourcesDescription": "Només metadades netes, sense PDFs allotjats.",
+    "sourceActiveBadge": "Activa",
+    "sourcesEmpty": "Encara no hi ha fonts oficials actives."
+  },
+  "documents": {
       "blockTitle": "Catàleg de documents",
       "blockDescription": "Publica metadades netes, oculta registres en revisió o retira un enllaç.",
       "newButton": "Nou document",

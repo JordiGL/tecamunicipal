@@ -47,7 +47,7 @@ export default async function DocumentDetailPage({
       <Block className="space-y-4 bg-card shadow-sm">
         <div className="space-y-3 border-b border-border pb-4">
           <Link
-            href="/"
+            href="/documents"
             className="inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ArrowLeft className="size-4" aria-hidden />

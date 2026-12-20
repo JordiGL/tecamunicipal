@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { DocumentsIndexShell } from "@/components/documents/documents-index-shell";
-import {
-  buildDocumentsQueryString,
-  parseDocumentFilters,
-} from "@/lib/document-filters";
-import { listPublicDocuments } from "@/server/documents/documents.service";
+import { HomeOverview } from "@/components/home/home-overview";
+import { getCurrentUser } from "@/server/auth/session";
+import { getHomeOverviewData } from "@/server/documents/documents.service";
+import { getUnreadNotificationsCount } from "@/server/notifications/notifications.service";
+import { listTopicsForUser } from "@/server/subscriptions/subscriptions.service";
 
 export async function generateMetadata({
   params,
@@ -14,42 +13,44 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "documents" });
+  const t = await getTranslations({ locale, namespace: "overview" });
   return {
     title: t("pageTitle"),
     description: t("pageDescription"),
   };
 }
 
-export default async function DocumentsPage({
+export default async function OverviewPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [{ locale }, rawSearchParams] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const { locale } = await params;
   setRequestLocale(locale);
 
-  const normalized = parseDocumentFilters(rawSearchParams);
-  const initialData = await listPublicDocuments(rawSearchParams);
+  const [overview, user] = await Promise.all([
+    getHomeOverviewData(),
+    getCurrentUser(),
+  ]);
 
-  // La clave reinicia el estado cliente (tandas extra e input) al cambiar los filtros de la URL.
-  const filterKey = buildDocumentsQueryString(normalized) || "all";
+  let userState = null;
+  if (user) {
+    const [unreadAlertsCount, topics] = await Promise.all([
+      getUnreadNotificationsCount(user.id),
+      listTopicsForUser(user.id),
+    ]);
+    userState = {
+      unreadAlertsCount,
+      followedTopicsCount: topics.filter((topic) => topic.active).length,
+      totalTopicsCount: topics.length,
+    };
+  }
 
   return (
-    <DocumentsIndexShell
-      key={filterKey}
-      initialData={initialData}
-      initialFilters={{
-        q: normalized.q,
-        categoria: normalized.categoria,
-        des: normalized.des,
-        fins: normalized.fins,
-      }}
+    <HomeOverview
+      locale={locale}
+      overview={overview}
+      userState={userState}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  getHomeOverviewData,
   getPublicDocumentById,
   listPublicDocuments,
 } from "./documents.service";
@@ -22,6 +23,18 @@ function makeRepo(overrides?: Partial<DocumentsRepository>): DocumentsRepository
     findPublished: vi.fn().mockResolvedValue({ items: [SAMPLE_DOC], total: 3 }),
     findPublishedById: vi.fn().mockResolvedValue(SAMPLE_DOC),
     findPublishedIds: vi.fn().mockResolvedValue([]),
+    findOverviewStats: vi.fn().mockResolvedValue({
+      totalDocuments: 3,
+      latestDocuments: [SAMPLE_DOC],
+      categoryCounts: [{ slug: "plens", count: 3 }],
+      activeSources: [
+        {
+          id: "src_1",
+          name: "Seu electrònica",
+          baseUrl: "https://seu.municipi-exemple.cat",
+        },
+      ],
+    }),
     ...overrides,
   };
 }
@@ -61,5 +74,17 @@ describe("documents.service", () => {
 
     const found = await getPublicDocumentById("doc_1", repo);
     expect(found?.id).toBe("doc_1");
+  });
+
+  it("construye la vista general con todas las categorías ordenadas y fuentes activas", async () => {
+    const repo = makeRepo();
+    const overview = await getHomeOverviewData(repo);
+
+    expect(overview.totalDocuments).toBe(3);
+    expect(overview.latestDocuments).toHaveLength(1);
+    expect(overview.categoryCounts).toHaveLength(5);
+    expect(overview.categoryCounts[0]).toEqual({ slug: "plens", count: 3 });
+    expect(overview.categoryCounts[1]).toEqual({ slug: "ordenances", count: 0 });
+    expect(overview.activeSources).toHaveLength(1);
   });
 });

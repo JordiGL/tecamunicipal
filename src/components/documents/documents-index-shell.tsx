@@ -78,7 +78,7 @@ export function DocumentsIndexShell({
     fins?: string;
   }) {
     const qs = buildDocumentsQueryString(next);
-    router.replace(qs ? `/${qs}` : "/");
+    router.replace(qs ? `/documents${qs}` : "/documents");
   }
 
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -88,7 +88,7 @@ export function DocumentsIndexShell({
 
   function handleClearFilters() {
     setQueryInput("");
-    router.replace("/");
+    router.replace("/documents");
   }
 
   async function handleLoadMore() {

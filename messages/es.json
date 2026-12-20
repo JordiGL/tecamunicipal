@@ -18,6 +18,7 @@
   },
   "nav": {
     "menuLabel": "Menú",
+    "overview": "Vista general",
     "documents": "Documentos",
     "tracking": "Seguimiento",
     "alerts": "Avisos",
@@ -131,6 +132,30 @@
       "deleteConfirm": "Borrar cuenta",
       "deleteSuccess": "Cuenta y datos eliminados por completo."
     }
+  },
+  "overview": {
+    "pageTitle": "Vista general",
+    "pageDescription": "Resumen de actividad municipal, búsqueda rápida, últimas publicaciones oficiales y estado de tus avisos.",
+    "searchTitle": "¿Qué quieres consultar hoy?",
+    "searchDescription": "Busca por título, tema o expediente con enlace directo a la sede oficial.",
+    "searchLabel": "Búsqueda rápida de documentos municipales",
+    "searchPlaceholder": "Ej.: presupuesto 2027, subvenciones vivienda, PLE-2026…",
+    "searchSubmit": "Buscar",
+    "latestTitle": "Últimas publicaciones",
+    "latestDescription": "Las novedades más recientes indexadas de las fuentes oficiales.",
+    "totalBadge": "{count} totales",
+    "viewAllDocuments": "Ver todos los documentos",
+    "alertsTitle": "Tus avisos",
+    "alertsDescription": "Sigue temas o suscríbete por RSS sin cuenta.",
+    "unreadAlertsLabel": "Avisos pendientes",
+    "followedTopicsLabel": "Temas seguidos",
+    "openAlerts": "Abrir bandeja",
+    "visitorAlertsBody": "Puedes recibir avisos por correo con cuenta sin contraseñas o seguir las novedades directamente por RSS.",
+    "signInAction": "Entrar a la cuenta",
+    "sourcesTitle": "Fuentes oficiales",
+    "sourcesDescription": "Solo metadatos limpios, sin PDFs alojados.",
+    "sourceActiveBadge": "Activa",
+    "sourcesEmpty": "Todavía no hay fuentes oficiales activas."
   },
   "documents": {
     "pageTitle": "Documentación municipal",
@@ -322,7 +347,31 @@
       "fonts": "Fuentes oficiales",
       "retirades": "Solicitudes de retirada"
     },
-    "documents": {
+    "overview": {
+    "pageTitle": "Vista general",
+    "pageDescription": "Resumen de actividad municipal, búsqueda rápida, últimas publicaciones oficiales y estado de tus avisos.",
+    "searchTitle": "¿Qué quieres consultar hoy?",
+    "searchDescription": "Busca por título, tema o expediente con enlace directo a la sede oficial.",
+    "searchLabel": "Búsqueda rápida de documentos municipales",
+    "searchPlaceholder": "Ej.: presupuesto 2027, subvenciones vivienda, PLE-2026…",
+    "searchSubmit": "Buscar",
+    "latestTitle": "Últimas publicaciones",
+    "latestDescription": "Las novedades más recientes indexadas de las fuentes oficiales.",
+    "totalBadge": "{count} totales",
+    "viewAllDocuments": "Ver todos los documentos",
+    "alertsTitle": "Tus avisos",
+    "alertsDescription": "Sigue temas o suscríbete por RSS sin cuenta.",
+    "unreadAlertsLabel": "Avisos pendientes",
+    "followedTopicsLabel": "Temas seguidos",
+    "openAlerts": "Abrir bandeja",
+    "visitorAlertsBody": "Puedes recibir avisos por correo con cuenta sin contraseñas o seguir las novedades directamente por RSS.",
+    "signInAction": "Entrar a la cuenta",
+    "sourcesTitle": "Fuentes oficiales",
+    "sourcesDescription": "Solo metadatos limpios, sin PDFs alojados.",
+    "sourceActiveBadge": "Activa",
+    "sourcesEmpty": "Todavía no hay fuentes oficiales activas."
+  },
+  "documents": {
       "blockTitle": "Catálogo de documentos",
       "blockDescription": "Publica metadatos limpios, oculta registros en revisión o retira un enlace.",
       "newButton": "Nuevo documento",

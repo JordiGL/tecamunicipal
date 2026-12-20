@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { APP } from "@/config/app";
 import { listPublishedDocumentSitemapEntries } from "@/server/documents/documents.service";
 
-const PUBLIC_PATHS = ["", "/seguiment", "/avisos", "/opcions", "/sobre", "/retirada", "/privacitat"];
+const PUBLIC_PATHS = ["", "/documents", "/seguiment", "/avisos", "/opcions", "/sobre", "/retirada", "/privacitat"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!APP.indexable) return [];
