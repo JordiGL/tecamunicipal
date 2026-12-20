@@ -15,13 +15,13 @@ import {
   Inbox,
   Landmark,
   LayoutDashboard,
-  LogIn,
   LogOut,
   Megaphone,
   Moon,
   Settings,
   Shield,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -158,6 +158,7 @@ export function SidebarContent({
 
   const isOverviewActive = pathname === "/";
   const isAllDocumentsActive = pathname === "/documents" && !activeCategory;
+  const isLoginActive = pathname.startsWith("/login");
   const isOptionsActive =
     pathname.startsWith("/opcions") ||
     pathname.startsWith("/sobre") ||
@@ -198,14 +199,17 @@ export function SidebarContent({
             </Button>
           ) : (
             <Button
-              variant="outline"
+              variant={isLoginActive ? "default" : "outline"}
               size="icon"
               asChild
-              aria-label={tNav("signIn")}
+              aria-label={tNav("signInShort")}
               title={tNav("signIn")}
             >
-              <Link href="/opcions?tab=compte">
-                <LogIn className="size-[18px]" aria-hidden />
+              <Link
+                href="/login"
+                onClick={onCloseMobile && isLoginActive ? onCloseMobile : undefined}
+              >
+                <UserRound className="size-[18px]" aria-hidden />
               </Link>
             </Button>
           )}

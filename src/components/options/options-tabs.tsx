@@ -48,12 +48,10 @@ function isOptionTab(value: string | null): value is OptionTab {
 export function OptionsTabs({
   initialTheme,
   currentUser,
-  googleEnabled,
   initialPasskeys,
 }: {
   initialTheme: ThemePreference;
   currentUser: PublicUserSummary | null;
-  googleEnabled: boolean;
   initialPasskeys: PasskeySummaryDto[];
 }) {
   const tOptions = useTranslations("options");
@@ -63,11 +61,17 @@ export function OptionsTabs({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  // La pestaña Compte solo se muestra cuando el usuario ha iniciado sesión.
+  const visibleTabs = currentUser
+    ? TABS
+    : TABS.filter((tab) => tab.id !== "compte");
+
   const rawTab = searchParams.get("tab");
-  const activeTab: OptionTab = isOptionTab(rawTab) ? rawTab : "sobre";
+  const candidateTab: OptionTab = isOptionTab(rawTab) ? rawTab : "sobre";
+  const activeTab: OptionTab =
+    candidateTab === "compte" && !currentUser ? "sobre" : candidateTab;
   const initialRef = searchParams.get("ref") ?? "";
   const initialExp = searchParams.get("exp") ?? "";
-  const authStatus = searchParams.get("auth");
   const domain = getAppDomain();
 
   function selectTab(next: OptionTab) {
@@ -83,7 +87,7 @@ export function OptionsTabs({
           aria-label={tOptions("tabsLabel")}
           className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1"
         >
-          {TABS.map((tab) => {
+          {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const selected = activeTab === tab.id;
             return (
@@ -264,15 +268,13 @@ export function OptionsTabs({
           </>
         )}
 
-        {activeTab === "compte" && (
+        {activeTab === "compte" && currentUser && (
           <>
             <p className="max-w-prose text-sm text-muted-foreground">
               {tOptions("accountIntro")}
             </p>
             <AccountPanel
               currentUser={currentUser}
-              authStatus={authStatus}
-              googleEnabled={googleEnabled}
               initialPasskeys={initialPasskeys}
             />
           </>

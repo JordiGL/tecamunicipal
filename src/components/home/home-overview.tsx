@@ -229,7 +229,7 @@ export async function HomeOverview({
                       </a>
                     </Button>
                     <Button variant="outline" size="sm" asChild>
-                      <Link href="/opcions?tab=compte">
+                      <Link href="/login">
                         {t("signInAction")}
                       </Link>
                     </Button>

@@ -20,6 +20,7 @@
     "menuLabel": "Menú",
     "overview": "Vista general",
     "documents": "Documentos",
+    "login": "Acceso a la cuenta",
     "tracking": "Seguimiento",
     "alerts": "Avisos",
     "about": "Sobre el proyecto",
@@ -29,6 +30,7 @@
     "options": "Opciones",
     "admin": "Administración",
     "signIn": "Cuenta y acceso",
+    "signInShort": "Entrar",
     "signOut": "Cerrar sesión",
     "languageLabel": "Idioma",
     "toggleThemeToDark": "Cambiar a tema oscuro",
@@ -53,6 +55,22 @@
     "light": "Claro",
     "system": "Auto",
     "dark": "Oscuro"
+  },
+  "login": {
+    "pageTitle": "Iniciar sesión",
+    "pageDescription": "Entra sin contraseñas con código de 6 dígitos al correo, huella o clave de acceso, o con Google.",
+    "cardTitle": "Acceso a la cuenta",
+    "cardSubtitle": "Entra o crea tu cuenta en segundos, sin contraseñas.",
+    "dividerEmail": "o con código al correo",
+    "whyTitle": "¿Para qué sirve la cuenta?",
+    "perkAlertsTitle": "Avisos a medida",
+    "perkAlertsBody": "Recibe un aviso cuando se publique un pleno, una subvención o un bando nuevo de los temas que elijas.",
+    "perkPasswordlessTitle": "Sin contraseñas",
+    "perkPasswordlessBody": "Acceso seguro por código de 6 dígitos, huella o Google. Si es tu primera vez, la cuenta se crea sola.",
+    "perkPrivacyTitle": "Control total (RGPD)",
+    "perkPrivacyBody": "Solo guardamos tu correo y tus preferencias. Puedes borrarlo todo en un clic.",
+    "rssPrompt": "¿Prefieres no dar correo?",
+    "rssButton": "Canal RSS"
   },
   "options": {
     "pageTitle": "Opciones e información",

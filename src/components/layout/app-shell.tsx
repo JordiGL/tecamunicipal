@@ -15,8 +15,9 @@ import { cn } from "@/lib/utils";
 
 function getMobileTitleKey(
   pathname: string,
-): "overview" | "documents" | "tracking" | "alerts" | "options" | "admin" | "about" | "removal" | "privacy" {
+): "overview" | "documents" | "login" | "tracking" | "alerts" | "options" | "admin" | "about" | "removal" | "privacy" {
   if (pathname.startsWith("/documents")) return "documents";
+  if (pathname.startsWith("/login")) return "login";
   if (pathname.startsWith("/seguiment")) return "tracking";
   if (pathname.startsWith("/avisos")) return "alerts";
   if (pathname.startsWith("/opcions")) return "options";
@@ -135,7 +136,7 @@ export function AppShell({
       {/* Contenido principal con fondo de cuadrícula sutil y tarjetas legibles */}
       <div className="bg-grid-subtle lg:pl-[280px]">
         <div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-7xl flex-col justify-between px-4 py-6 lg:min-h-dvh lg:px-8 lg:py-8">
-          <main id="main-content" className="min-w-0 flex-1">
+          <main id="main-content" className="flex min-w-0 flex-1 flex-col">
             {children}
           </main>
 
