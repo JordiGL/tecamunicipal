@@ -26,6 +26,7 @@ import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { RemovalForm } from "@/components/removal/removal-form";
 import { type ThemePreference } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import type { PasskeySummaryDto } from "@/server/auth/passkeys.service";
 
 type OptionTab = "sobre" | "retirada" | "privacitat" | "aparenca" | "compte";
 
@@ -47,9 +48,13 @@ function isOptionTab(value: string | null): value is OptionTab {
 export function OptionsTabs({
   initialTheme,
   currentUser,
+  googleEnabled,
+  initialPasskeys,
 }: {
   initialTheme: ThemePreference;
   currentUser: PublicUserSummary | null;
+  googleEnabled: boolean;
+  initialPasskeys: PasskeySummaryDto[];
 }) {
   const tOptions = useTranslations("options");
   const tAbout = useTranslations("about");
@@ -267,6 +272,8 @@ export function OptionsTabs({
             <AccountPanel
               currentUser={currentUser}
               authStatus={authStatus}
+              googleEnabled={googleEnabled}
+              initialPasskeys={initialPasskeys}
             />
           </>
         )}

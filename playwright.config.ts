@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:3100",
+    baseURL: "http://localhost:3100",
     trace: "on-first-retry",
     reducedMotion: "reduce",
   },
@@ -22,8 +22,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npx next start -p 3100 -H 127.0.0.1",
-    url: "http://127.0.0.1:3100/ca",
+    command: "npx next start -p 3100",
+    url: "http://localhost:3100/ca",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

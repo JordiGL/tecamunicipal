@@ -35,7 +35,7 @@ for (const theme of ["light", "dark"] as const) {
         {
           name: "tecamunicipal_theme",
           value: theme,
-          domain: "127.0.0.1",
+          domain: "localhost",
           path: "/",
         },
       ]);
@@ -173,11 +173,20 @@ test("cuentas sin contraseña, seguimiento en tiempo real, avisos y borrado RGPD
   await page.goto("/ca/opcions?tab=compte");
   await assertAccessiblePage(page);
 
-  // Solicitar enlace mágico y entrar en 1 clic (modo local)
+  // Solicitar código OTP de 6 dígitos y verificar error ante código erróneo y acceso con código válido
   await page.getByLabel("Correu electrònic").fill(testEmail);
-  await page.getByRole("button", { name: "Enviar enllaç d’accés" }).click();
-  await expect(page.getByRole("link", { name: "Obrir enllaç d’accés" })).toBeVisible();
-  await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
+  await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
+  await expect(page.getByLabel("Codi de 6 dígits")).toBeVisible();
+  const devHint = await page.getByText(/Mode local.*codi \d{6}/).textContent();
+  const otpMatch = devHint?.match(/\b(\d{6})\b/);
+  expect(otpMatch).not.toBeNull();
+
+  await page.getByLabel("Codi de 6 dígits").fill("000000");
+  await page.getByRole("button", { name: "Entrar amb codi" }).click();
+  await expect(page.getByText("El codi no és vàlid o ha caducat.")).toBeVisible();
+
+  await page.getByLabel("Codi de 6 dígits").fill(otpMatch![1]!);
+  await page.getByRole("button", { name: "Entrar amb codi" }).click();
 
   await expect(page).toHaveURL(/\/ca\/seguiment$/);
   await assertAccessiblePage(page);
@@ -222,7 +231,7 @@ test("panel de administración: aislamiento de permisos (401/403/404) y moderaci
   const memberEmail = `member-${Date.now()}@exemple.cat`;
   await page.goto("/ca/opcions?tab=compte");
   await page.getByLabel("Correu electrònic").fill(memberEmail);
-  await page.getByRole("button", { name: "Enviar enllaç d’accés" }).click();
+  await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
   await expect(page).toHaveURL(/\/ca\/seguiment$/);
   await expect(page.getByRole("link", { name: "Administració" })).toHaveCount(0);
@@ -233,7 +242,7 @@ test("panel de administración: aislamiento de permisos (401/403/404) y moderaci
   // 3. Administrador (ADMIN_EMAILS): entra, crea documento, lo retira y revisa pestañas
   await page.goto("/ca/opcions?tab=compte");
   await page.getByLabel("Correu electrònic").fill("admin@tecamunicipal.cat");
-  await page.getByRole("button", { name: "Enviar enllaç d’accés" }).click();
+  await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
   await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
   await expect(page).toHaveURL(/\/ca\/seguiment$/);
 
@@ -302,4 +311,64 @@ test("cambio de idioma CA <-> ES mantiene la pantalla y query string y cumple WC
   await page.goto("/es");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Documentación municipal");
   await assertAccessiblePage(page);
+});
+
+test("Passkey WebAuthn (registro + logout + login con huella/dispositivo) y canal RSS por categoría", async ({
+  page,
+  context,
+  request,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Recorrido completo en escritorio");
+
+  // 1. Feed RSS público completo y filtrado por categoría
+  const rssAll = await request.get("/api/rss?locale=ca");
+  expect(rssAll.status()).toBe(200);
+  expect(rssAll.headers()["content-type"]).toContain("application/rss+xml");
+  const rssAllBody = await rssAll.text();
+  expect(rssAllBody).toContain("<rss version=\"2.0\"");
+  expect(rssAllBody).toContain("PLE-2026/0012");
+
+  const rssPlens = await request.get("/api/rss?locale=es&categoria=plens");
+  expect(rssPlens.status()).toBe(200);
+  const rssPlensBody = await rssPlens.text();
+  expect(rssPlensBody).toContain("<category>plens</category>");
+  expect(rssPlensBody).not.toContain("<category>licitacions</category>");
+
+  // 2. Autenticador virtual WebAuthn de Chromium (CDP)
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+
+  // Entrar con enlace local, registrar Passkey, salir y volver a entrar con Passkey
+  const email = `passkey-${Date.now()}@exemple.cat`;
+  await page.goto("/ca/opcions?tab=compte");
+  await page.getByLabel("Correu electrònic").fill(email);
+  await page.getByRole("button", { name: "Enviar codi d’accés" }).click();
+  await page.getByRole("link", { name: "Obrir enllaç d’accés" }).click();
+  await expect(page).toHaveURL(/\/ca\/seguiment$/);
+
+  await page.goto("/ca/opcions?tab=compte");
+  await assertAccessiblePage(page);
+  await page.getByLabel("Nom del dispositiu (opcional)").fill("Portàtil de prova");
+  await page.getByRole("button", { name: "Afegir aquest dispositiu" }).click();
+  await expect(page.getByText("Portàtil de prova")).toBeVisible();
+
+  // Cerrar sesión y volver a entrar únicamente con la Passkey
+  await page.request.post("/api/auth/logout");
+  await page.goto("/ca/opcions?tab=compte");
+  await page.getByRole("button", { name: "Entrar amb empremta o clau d’accés" }).click();
+  await expect(page).toHaveURL(/\/ca\/seguiment$/);
+
+  // Limpiar cuenta de prueba
+  await page.request.delete("/api/account");
 });

@@ -6,10 +6,11 @@ import {
   FileSearch,
   LayoutGrid,
   List,
+  Rss,
   Search,
   X,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Link, useRouter } from "@/config/routing";
@@ -51,8 +52,13 @@ export function DocumentsIndexShell({
   initialFilters: InitialDocumentFilters;
 }) {
   const t = useTranslations("documents");
+  const locale = useLocale();
   const router = useRouter();
   const [view, setView] = useDocumentsView();
+
+  const rssHref = initialFilters.categoria
+    ? `/api/rss?locale=${locale}&categoria=${initialFilters.categoria}`
+    : `/api/rss?locale=${locale}`;
 
   const [queryInput, setQueryInput] = useState(initialFilters.q);
   const [extraItems, setExtraItems] = useState<PublicDocumentListResult["items"]>([]);
@@ -123,32 +129,46 @@ export function DocumentsIndexShell({
             </Badge>
           </div>
 
-          <div className="hidden md:block">
-            <Segmented
-              label={t("viewLabel")}
-              value={view}
-              onChange={setView}
-              options={[
-                {
-                  value: "cards",
-                  label: (
-                    <>
-                      <LayoutGrid className="size-3.5" aria-hidden />
-                      <span>{t("viewCards")}</span>
-                    </>
-                  ),
-                },
-                {
-                  value: "table",
-                  label: (
-                    <>
-                      <List className="size-3.5" aria-hidden />
-                      <span>{t("viewTable")}</span>
-                    </>
-                  ),
-                },
-              ]}
-            />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+              title={t("rssTitle")}
+            >
+              <a href={rssHref} target="_blank" rel="noopener noreferrer">
+                <Rss className="size-3.5" aria-hidden />
+                <span>{t("rssAction")}</span>
+              </a>
+            </Button>
+
+            <div className="hidden md:block">
+              <Segmented
+                label={t("viewLabel")}
+                value={view}
+                onChange={setView}
+                options={[
+                  {
+                    value: "cards",
+                    label: (
+                      <>
+                        <LayoutGrid className="size-3.5" aria-hidden />
+                        <span>{t("viewCards")}</span>
+                      </>
+                    ),
+                  },
+                  {
+                    value: "table",
+                    label: (
+                      <>
+                        <List className="size-3.5" aria-hidden />
+                        <span>{t("viewTable")}</span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
+            </div>
           </div>
         </div>
 

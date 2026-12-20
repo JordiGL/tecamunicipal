@@ -22,6 +22,7 @@ export async function POST(request: NextRequest) {
       {
         sent: true,
         ...(result.devMagicUrl ? { devMagicUrl: result.devMagicUrl } : {}),
+        ...(result.devCode ? { devCode: result.devCode } : {}),
       },
       { status: 200 },
     );

@@ -6,6 +6,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { APP } from "@/config/app";
 import { OptionsTabs } from "@/components/options/options-tabs";
 import { isThemePreference, type ThemePreference } from "@/lib/theme";
+import { isGoogleOAuthConfigured } from "@/server/auth/google.service";
+import { listUserPasskeys } from "@/server/auth/passkeys.service";
 import { getCurrentUser } from "@/server/auth/session";
 
 export async function generateMetadata({
@@ -33,6 +35,9 @@ export default async function OptionsPage({
     cookies(),
     getCurrentUser(),
   ]);
+  const initialPasskeys = user
+    ? await listUserPasskeys(user.id).catch(() => [])
+    : [];
   const rawTheme = cookieStore.get(APP.themeCookie)?.value;
   const initialTheme: ThemePreference = isThemePreference(rawTheme)
     ? rawTheme
@@ -53,6 +58,8 @@ export default async function OptionsPage({
         <OptionsTabs
           initialTheme={initialTheme}
           currentUser={user ? { email: user.email, role: user.role } : null}
+          googleEnabled={isGoogleOAuthConfigured()}
+          initialPasskeys={initialPasskeys}
         />
       </Suspense>
     </div>
