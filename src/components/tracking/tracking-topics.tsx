@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, ChevronDown, Info, Pause, Play } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Bookmark, ChevronDown, Info, Pause, Play, Rss } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Link, useRouter } from "@/config/routing";
@@ -35,6 +35,7 @@ export function TrackingTopics({
   isAuthenticated: boolean;
 }) {
   const t = useTranslations("tracking");
+  const locale = useLocale();
   const router = useRouter();
   const [topics, setTopics] = useState<TopicSubscriptionItem[]>(initialTopics);
   const [expanded, setExpanded] = useState<string | null>(
@@ -286,29 +287,51 @@ export function TrackingTopics({
           </div>
         </Block>
 
-        <Block className="space-y-4 bg-card">
-          <BlockHeader
-            icon={<Info />}
-            title={
-              isAuthenticated
-                ? t("activeSummaryTitle")
-                : t("accountNoteTitle")
-            }
-            description={
-              isAuthenticated
-                ? t("activeSummaryDescription", {
-                    activeCount: activeTopics.length,
-                    totalCount: topics.length,
-                  })
-                : t("accountNoteDescription")
-            }
-          />
-          <InnerBlock className="flex justify-end">
-            <Button variant="outline" asChild>
-              <Link href="/">{t("goToDocuments")}</Link>
-            </Button>
-          </InnerBlock>
-        </Block>
+        <div className="space-y-4">
+          <Block className="space-y-4 bg-card">
+            <BlockHeader
+              icon={<Info />}
+              title={
+                isAuthenticated
+                  ? t("activeSummaryTitle")
+                  : t("accountNoteTitle")
+              }
+              description={
+                isAuthenticated
+                  ? t("activeSummaryDescription", {
+                      activeCount: activeTopics.length,
+                      totalCount: topics.length,
+                    })
+                  : t("accountNoteDescription")
+              }
+            />
+            <InnerBlock className="flex justify-end">
+              <Button variant="outline" asChild>
+                <Link href="/">{t("goToDocuments")}</Link>
+              </Button>
+            </InnerBlock>
+          </Block>
+
+          <Block className="space-y-4 bg-card">
+            <BlockHeader
+              icon={<Rss />}
+              title={t("rssTitle")}
+              description={t("rssDescription")}
+            />
+            <InnerBlock className="flex justify-end">
+              <Button variant="outline" asChild>
+                <a
+                  href={`/api/rss?locale=${locale}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Rss className="size-4" aria-hidden />
+                  <span>{t("rssOpenAll")}</span>
+                </a>
+              </Button>
+            </InnerBlock>
+          </Block>
+        </div>
       </div>
     </div>
   );

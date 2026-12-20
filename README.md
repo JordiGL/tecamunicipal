@@ -50,6 +50,8 @@ npm run test:e2e
    - `DATABASE_URL`: cadena de conexión de producción (nunca la misma que local).
    - `NEXT_PUBLIC_SITE_URL`: `https://tecamunicipal.cat`.
    - `ADMIN_EMAILS`: correos de administración separados por comas.
+   - `RESEND_API_KEY` y `EMAIL_FROM` (ej. `Teca Municipal <avisos@tecamunicipal.cat>`): envío real de códigos de 6 dígitos y avisos por correo.
+   - *(Opcional)* `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`: activa el botón «Continuar con Google».
    - **No definir** `ALLOW_DEV_MAGIC_LINK` en producción.
 3. **Antes de abrir al público:**
    - Probar en un móvil real (360–430 px), en claro y oscuro, en `ca` y `es`.
